@@ -6,7 +6,7 @@
 # Installs:
 #   /usr/local/lib/mbp115/mbp115-input.so                     3-finger drag + scroll factor (gnome-shell only)
 #   /etc/systemd/user/org.gnome.Shell@.service.d/mbp115-input.conf   loads it via LD_PRELOAD
-#   ~/.local/share/gnome-shell/extensions/mbp115-3fg@alexg-78   "Three-Finger Drag": keeps 3-finger swipes from GNOME
+#   ~/.local/share/gnome-shell/extensions/mbp115-3fg@alexg-78   "Three-Finger Drag": keeps 3-finger swipes from GNOME, drags with them
 #   /usr/local/bin/mbp115-touchpad                            settings (pointer curve, scroll, drag)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -30,7 +30,7 @@ case ${1:-install} in
     sha256sum "$here/mbp115-input.c" | cut -d' ' -f1 | sudo tee /usr/local/lib/mbp115/mbp115-input.c.sha256 >/dev/null   # setup.sh: rebuild when the source changes
     sudo install -Dm644 "$here/mbp115-input.conf.systemd" "$DROPIN"
     sudo rm -rf "$OLDDIR"
-    for f in metadata.json extension.js prefs.js; do install -Dm644 "$here/extension/mbp115-3fg@alexg-78/$f" "$EXTDIR/$f"; done
+    for f in metadata.json extension.js drag.js prefs.js; do install -Dm644 "$here/extension/mbp115-3fg@alexg-78/$f" "$EXTDIR/$f"; done
     sudo install -Dm755 "$here/mbp115-touchpad" /usr/local/bin/mbp115-touchpad
     systemctl --user daemon-reload
     systemctl --user list-units --all 'org.gnome.Shell@*' --no-legend 2>/dev/null | grep -q . \
@@ -64,7 +64,7 @@ TXT
   status)   # the library itself is loaded at the next login
     cmp -s "$here/mbp115-input.conf.systemd" "$DROPIN" && [ -e /usr/local/lib/mbp115/mbp115-input.so ] && cmp -s "$here/mbp115-touchpad" /usr/local/bin/mbp115-touchpad \
         && [ "$(cat /usr/local/lib/mbp115/mbp115-input.c.sha256 2>/dev/null)" = "$(sha256sum "$here/mbp115-input.c" | cut -d' ' -f1)" ] || exit 1
-    for f in metadata.json extension.js prefs.js; do cmp -s "$here/extension/mbp115-3fg@alexg-78/$f" "$EXTDIR/$f" || exit 1; done
+    for f in metadata.json extension.js drag.js prefs.js; do cmp -s "$here/extension/mbp115-3fg@alexg-78/$f" "$EXTDIR/$f" || exit 1; done
     ;;
   *) echo "Usage: $0 [install|remove|status]"; exit 2 ;;
 esac
